@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breathing Exercise</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+background:#0f172a;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+height:100vh;
+flex-direction:column;
+text-align:center;
+}
+
+.circle{
+width:180px;
+height:180px;
+border-radius:50%;
+background:#38bdf8;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+transition:all 3s ease-in-out;
+}
+
+.inhale{
+transform:scale(1.4);
+background:#22c55e;
+}
+
+.exhale{
+transform:scale(0.8);
+background:#f97316;
+}
+
+.hold{
+background:#a78bfa;
+}
+
+button{
+margin-top:20px;
+padding:10px 20px;
+font-size:16px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+background:#38bdf8;
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Breathing Exercise</h1>
+
+<div class="circle" id="circle">Ready</div>
+
+<button onclick="startBreathing()">Start</button>
+
+<script>
+
+let circle=document.getElementById("circle");
+let cycles=0;
+let maxCycles=20;
+
+function sound(){
+let ctx=new AudioContext();
+let osc=ctx.createOscillator();
+osc.type="sine";
+osc.frequency.value=440;
+osc.connect(ctx.destination);
+osc.start();
+setTimeout(()=>osc.stop(),150);
+}
+
+function startBreathing(){
+
+cycles=0;
+
+function cycle(){
+
+if(cycles>=maxCycles){
+circle.innerText="Finished";
+return;
+}
+
+circle.className="circle";
+circle.innerText="Prepare";
+sound();
+
+setTimeout(()=>{
+
+circle.className="circle inhale";
+circle.innerText="Inhale";
+sound();
+
+setTimeout(()=>{
+
+circle.className="circle hold";
+circle.innerText="Hold";
+sound();
+
+setTimeout(()=>{
+
+circle.className="circle exhale";
+circle.innerText="Exhale";
+sound();
+
+setTimeout(()=>{
+cycles++;
+cycle();
+},4000);
+
+},2000);
+
+},3000);
+
+},4000);
+
+}
+
+cycle();
+
+}
+
+
+// NOTIFICATIONS
+
+function requestNotification(){
+if(Notification.permission!=="granted"){
+Notification.requestPermission();
+}
+}
+
+function sendNotification(){
+new Notification("Breathing Time 🌿",{
+body:"Take a moment to breathe.",
+});
+}
+
+function checkTime(){
+let now=new Date();
+let h=now.getHours();
+let m=now.getMinutes();
+
+if(m===0){
+if(h===8 || h===14 || h===21){
+sendNotification();
+}
+}
+}
+
+requestNotification();
+
+setInterval(checkTime,60000);
+
+</script>
+
+</body>
+</html>
